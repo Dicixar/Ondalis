@@ -2,12 +2,13 @@ package pt.ondalis.ui;
 
 import java.util.Scanner;
 
-import pt.ondalis.servico.ServicoSeguranca;
+import pt.ondalis.servico.ServicoUtilizadores;
 
 public class MenuFinanceiro {
-     private final ServicoSeguranca seguranca;
 
-    public MenuFinanceiro(ServicoSeguranca seguranca) {
+    private final ServicoUtilizadores seguranca;
+
+    public MenuFinanceiro(ServicoUtilizadores seguranca) {
         this.seguranca = seguranca;
     }
 
@@ -22,11 +23,13 @@ public class MenuFinanceiro {
             String op = scanner.nextLine().trim();
             switch (op) {
                 //case "1" -> criarUtilizador(scanner);
-                case "2" -> System.out.println();
+                case "2" ->
+                    System.out.println();
                 case "0" -> {
                     return;
                 }
-                default -> System.out.println("Opção inválida.");
+                default ->
+                    System.out.println("Opção inválida.");
             }
         }
     }

@@ -1,14 +1,16 @@
 package pt.ondalis.seguranca;
 
 import java.util.Arrays;
-import java.util.Map;
 import java.util.Objects;
 
+import pt.ondalis.excecao.AcessoNegadoException;
+
 public class Sessao {
+
     private Utilizador atual;
 
     public void autenticar(Utilizador utilizador) {
-        this.atual = Objects.requireNonNull(utilizador, "Utilizador obrigatório");
+        this.atual = Objects.requireNonNull(utilizador, "Utilizador obrigatório.");
     }
 
     public void terminar() {
@@ -29,23 +31,13 @@ public class Sessao {
 
     public void exigirPerfil(Perfil... permitidos) {
         if (atual == null) {
-            throw new SecurityException("Sem sessão ativa");
+            throw new AcessoNegadoException("Sem sessão ativa.");
         }
         boolean autorizado = Arrays.asList(permitidos).contains(atual.getPerfil());
         if (!autorizado) {
-            throw new SecurityException(
-                "Perfil " + atual.getPerfil() + " Nao tem permissão para esta operação"
+            throw new AcessoNegadoException(
+                    "Perfil " + atual.getPerfil() + " não tem permissão para esta operação."
             );
         }
-    }
-
-
-    public static boolean login(Map<String, Utilizador> utilizadores, String name, String password, Sessao sessao) {
-        Utilizador u = utilizadores.get(name);
-        if (u == null || !u.verificarPassword(password)) {
-            return false;
-        }
-        sessao.autenticar(u);
-        return true;
     }
 }

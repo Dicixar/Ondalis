@@ -1,17 +1,26 @@
 package pt.ondalis.ui;
 
-import pt.ondalis.seguranca.Perfil;
-import pt.ondalis.seguranca.Sessao;
-import pt.ondalis.servico.ServicoSeguranca;
-
 import java.util.Scanner;
 
+import pt.ondalis.excecao.OndalisException;
+import pt.ondalis.seguranca.Perfil;
+import pt.ondalis.seguranca.Sessao;
+import pt.ondalis.servico.ServicoCampanha;
+import pt.ondalis.servico.ServicoUtilizadores;
+
 public class ConsolaApp {
-    private final ServicoSeguranca seguranca;
+
+    private final ServicoUtilizadores seguranca;
+    private final ServicoCampanha servicoCampanhas;
     private final Sessao sessao;
 
-    public ConsolaApp(ServicoSeguranca seguranca, Sessao sessao) {
+    public ConsolaApp(
+            ServicoUtilizadores seguranca,
+            ServicoCampanha servicoCampanhas,
+            Sessao sessao
+    ) {
         this.seguranca = seguranca;
+        this.servicoCampanhas = servicoCampanhas;
         this.sessao = sessao;
     }
 
@@ -31,12 +40,19 @@ public class ConsolaApp {
 
     private void criarAdminInicial(Scanner scanner) {
         System.out.println("=== Criar administrador ===");
-        System.out.print("Username: ");
-        String user = scanner.nextLine().trim();
-        System.out.print("Password: ");
-        String pass = scanner.nextLine();
-        seguranca.criarAdministradorInicial(user, pass);
-        System.out.println("Administrador criado com sucesso.");
+        while (true) {
+            try {
+                System.out.print("Username: ");
+                String user = scanner.nextLine().trim();
+                System.out.print("Password: ");
+                String pass = scanner.nextLine();
+                seguranca.criarAdministradorInicial(user, pass);
+                System.out.println("Administrador criado com sucesso.");
+                return;
+            } catch (OndalisException e) {
+                System.out.println("Erro: " + e.getMessage());
+            }
+        }
     }
 
     private boolean fazerLogin(Scanner scanner) {
@@ -62,13 +78,18 @@ public class ConsolaApp {
     private void abrirMenuPerfil(Scanner scanner) {
         Perfil perfil = sessao.getAtual().getPerfil();
         switch (perfil) {
-            case ADMINISTRADOR -> new MenuAdmin(seguranca).abrir(scanner);
-            case COMERCIAL -> new MenuComercial(seguranca).abrir(scanner);
-            case BACKOFFICE -> new MenuBackOffice(seguranca).abrir(scanner);
-            case FINANCEIRO -> new MenuFinanceiro(seguranca).abrir(scanner);
-            case TECNICO -> new MenuTecnico(seguranca).abrir(scanner);
-            case GESTOR -> new MenuGestor(seguranca).abrir(scanner);
+            case ADMINISTRADOR ->
+                new MenuAdmin(seguranca, servicoCampanhas).abrir(scanner);
+            case COMERCIAL ->
+                new MenuComercial(seguranca).abrir(scanner);
+            case BACKOFFICE ->
+                new MenuBackOffice(seguranca).abrir(scanner);
+            case FINANCEIRO ->
+                new MenuFinanceiro(seguranca).abrir(scanner);
+            case TECNICO ->
+                new MenuTecnico(seguranca).abrir(scanner);
+            case GESTOR ->
+                new MenuGestor(seguranca).abrir(scanner);
         }
     }
-
 }

@@ -1,17 +1,37 @@
 package pt.ondalis.app;
 
-import pt.ondalis.repositorio.RepositorioUtilizadores;
-import pt.ondalis.repositorio.RepositorioUtilizadoresMemoria;
+import java.nio.file.Path;
+
+import pt.ondalis.dominio.campanha.Campanha;
+import pt.ondalis.repositorio.Repositorio;
+import pt.ondalis.repositorio.ficheiro.RepositorioCampanhasCsv;
+import pt.ondalis.repositorio.ficheiro.RepositorioUtilizadoresCsv;
 import pt.ondalis.seguranca.Sessao;
-import pt.ondalis.servico.ServicoSeguranca;
+import pt.ondalis.seguranca.Utilizador;
+import pt.ondalis.servico.ServicoCampanha;
+import pt.ondalis.servico.ServicoUtilizadores;
 import pt.ondalis.ui.ConsolaApp;
 
 public class Main {
-    public static void main(String[] args) {
-        RepositorioUtilizadores repo = new RepositorioUtilizadoresMemoria();
-        Sessao sessao = new Sessao();
-        ServicoSeguranca seguranca = new ServicoSeguranca(repo, sessao);
 
-        new ConsolaApp(seguranca, sessao).executar();
+    public static void main(String[] args) {
+        Path baseFicheiros = Path.of(
+                "src", "main", "java", "pt", "ondalis", "repositorio", "ficheiro"
+        );
+        Path ficheiroUsers = baseFicheiros.resolve("utilizadores.csv");
+        Path ficheiroCampanhasInicial = baseFicheiros.resolve("campanhas.csv");
+        Path ficheiroCampanhasEstado = Path.of("estado", "campanhas.csv");
+
+        Repositorio<Utilizador, String> repoUsers = new RepositorioUtilizadoresCsv(ficheiroUsers);
+        Repositorio<Campanha, String> repoCampanhas = new RepositorioCampanhasCsv(
+                ficheiroCampanhasInicial,
+                ficheiroCampanhasEstado
+        );
+
+        Sessao sessao = new Sessao();
+        ServicoUtilizadores servicoUtilizadores = new ServicoUtilizadores(repoUsers, sessao);
+        ServicoCampanha servicoCampanha = new ServicoCampanha(repoCampanhas, sessao);
+
+        new ConsolaApp(servicoUtilizadores, servicoCampanha, sessao).executar();
     }
 }
