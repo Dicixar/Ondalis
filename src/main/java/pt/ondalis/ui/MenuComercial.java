@@ -13,9 +13,10 @@ public class MenuComercial {
 
     public void abrir(Scanner scanner) {
         while (true) {
-            System.out.println("\n=== Menu Administrador ===");
-            System.out.println("1) Criar utilizador");
-            System.out.println("2) Listar utilizadores");
+            System.out.println("\n=== Menu Comercial ===");
+            System.out.println("1) Registar Clientes");
+            System.out.println("2) Criar encomenda");
+            System.out.println("3) Submeter encomenda");
             System.out.println("0) Terminar sessão");
             System.out.print("Opção: ");
 
@@ -23,6 +24,7 @@ public class MenuComercial {
             switch (op) {
                 //case "1" -> criarUtilizador(scanner);
                 case "2" -> System.out.println();
+                case "3" -> System.out.println();
                 case "0" -> {
                     return;
                 }
