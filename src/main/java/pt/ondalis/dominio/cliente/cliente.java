@@ -26,6 +26,8 @@ public abstract class Cliente {
         this.dividaInicial = dividaInicial;
     }
 
+    public abstract String getTipo();
+
     public abstract boolean temDescontoEmpresarial(int numCartoesMoveis);
 
     public boolean temDividaInicial() {
