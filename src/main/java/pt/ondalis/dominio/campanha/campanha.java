@@ -18,7 +18,7 @@ public class Campanha {
         this(codigo, tipo, valor, dataInicio, dataFim, false);
     }
 
-    private Campanha(String codigo, TipoCampanha tipo, BigDecimal valor, LocalDate dataInicio, LocalDate dataFim, boolean terminada) {
+    public Campanha(String codigo, TipoCampanha tipo, BigDecimal valor, LocalDate dataInicio, LocalDate dataFim, boolean terminada) {
         if (codigo == null || codigo.isBlank()) {
             throw new OndalisException("Código obrigatório.");
         }
@@ -35,7 +35,7 @@ public class Campanha {
         if (tipo == TipoCampanha.PERCENTAGEM && valor.compareTo(BigDecimal.valueOf(100)) > 0) {
             throw new OndalisException("A percentagem não pode ultrapassar 100.");
         }
-        if (tipo == TipoCampanha.MESES_GRATIS && valor.stripTrailingZeros().scale() > 0) {
+        if (tipo == TipoCampanha.MESES_GRATIS && valor.remainder(BigDecimal.ONE).compareTo(BigDecimal.ZERO) != 0) {
             throw new OndalisException("Os meses grátis devem ser um número inteiro.");
         }
         if (dataInicio == null || dataFim == null) {
@@ -53,11 +53,6 @@ public class Campanha {
         this.terminada = terminada;
     }
 
-    public static Campanha dePersistencia(String codigo, TipoCampanha tipo, BigDecimal valor,
-                                          LocalDate dataInicio, LocalDate dataFim, boolean terminada) {
-        return new Campanha(codigo, tipo, valor, dataInicio, dataFim, terminada);
-    }
-
     public boolean estaEmVigor(LocalDate data) {
         return data != null && !terminada && !data.isBefore(dataInicio) && !data.isAfter(dataFim);
     }
@@ -67,6 +62,16 @@ public class Campanha {
             throw new OndalisException("A campanha já está terminada.");
         }
         this.terminada = true;
+    }
+
+    public BigDecimal aplicarDesconto(BigDecimal mensalidade, int numeroMes) {
+        if (mensalidade == null || mensalidade.compareTo(BigDecimal.ZERO) < 0) {
+            throw new OndalisException("A mensalidade não pode ser nula ou negativa.");
+        }
+        if (numeroMes < 1) {
+            throw new OndalisException("O número do mês deve ser pelo menos 1.");
+        }
+        return tipo.aplicarDesconto(mensalidade, valor, numeroMes);
     }
 
     public String getCodigo() {

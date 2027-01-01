@@ -9,6 +9,11 @@ public class ClienteParticular extends Cliente {
     }
 
     @Override
+    public String getTipo() {
+        return "PARTICULAR";
+    }
+
+    @Override
     public boolean temDescontoEmpresarial(int numCartoesMoveis) {
         return false;
     }

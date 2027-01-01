@@ -146,7 +146,12 @@ public class MenuAdmin {
         try {
             System.out.print("Data (AAAA-MM-DD ou ENTER para " + DATA_PADRAO + "): ");
             String texto = scanner.nextLine().trim();
-            LocalDate data = texto.isEmpty() ? DATA_PADRAO : LocalDate.parse(texto);
+            LocalDate data;
+            if (texto.isEmpty()) {
+                data = DATA_PADRAO;
+            } else {
+                data = LocalDate.parse(texto);
+            }
             listarCampanhas(servicoCampanha.listarEmVigor(data));
         } catch (DateTimeParseException e) {
             System.out.println("Data inválida.");
@@ -162,12 +167,11 @@ public class MenuAdmin {
                 return;
             }
             for (Campanha c : campanhas) {
-                String estado = c.isTerminada() ? " | TERMINADA" : "";
-                System.out.println("- " + c.getCodigo()
-                        + " | " + c.getTipo()
-                        + " | " + c.getValor().toPlainString()
-                        + " | " + c.getDataInicio() + " a " + c.getDataFim()
-                        + estado);
+                String estado = "";
+                if (c.isTerminada()) {
+                    estado = " | TERMINADA";
+                }
+                System.out.println("- " + c.getCodigo() + " | " + c.getTipo() + " | " + c.getValor() + " | " + c.getDataInicio() + " a " + c.getDataFim() + estado);
             }
         } catch (OndalisException e) {
             System.out.println("Erro: " + e.getMessage());

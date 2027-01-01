@@ -6,21 +6,20 @@ import pt.ondalis.excecao.OndalisException;
 import pt.ondalis.seguranca.Perfil;
 import pt.ondalis.seguranca.Sessao;
 import pt.ondalis.servico.ServicoCampanha;
+import pt.ondalis.servico.ServicoClientes;
 import pt.ondalis.servico.ServicoUtilizadores;
 
 public class ConsolaApp {
 
     private final ServicoUtilizadores seguranca;
     private final ServicoCampanha servicoCampanhas;
+    private final ServicoClientes servicoClientes;
     private final Sessao sessao;
 
-    public ConsolaApp(
-            ServicoUtilizadores seguranca,
-            ServicoCampanha servicoCampanhas,
-            Sessao sessao
-    ) {
+    public ConsolaApp(ServicoUtilizadores seguranca, ServicoCampanha servicoCampanhas, ServicoClientes servicoClientes, Sessao sessao) {
         this.seguranca = seguranca;
         this.servicoCampanhas = servicoCampanhas;
+        this.servicoClientes = servicoClientes;
         this.sessao = sessao;
     }
 
@@ -67,8 +66,7 @@ public class ConsolaApp {
             String pass = scanner.nextLine();
 
             if (seguranca.login(user, pass)) {
-                System.out.println("Sessão iniciada: " + sessao.getAtual().getNome()
-                        + " [" + sessao.getAtual().getPerfil() + "]");
+                System.out.println("Sessão iniciada: " + sessao.getAtual().getNome() + " [" + sessao.getAtual().getPerfil() + "]");
                 return true;
             }
             System.out.println("Credenciais inválidas.");
@@ -81,7 +79,7 @@ public class ConsolaApp {
             case ADMINISTRADOR ->
                 new MenuAdmin(seguranca, servicoCampanhas).abrir(scanner);
             case COMERCIAL ->
-                new MenuComercial(seguranca).abrir(scanner);
+                new MenuComercial(servicoClientes).abrir(scanner);
             case BACKOFFICE ->
                 new MenuBackOffice(seguranca).abrir(scanner);
             case FINANCEIRO ->

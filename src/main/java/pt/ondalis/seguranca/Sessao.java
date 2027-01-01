@@ -26,7 +26,10 @@ public class Sessao {
     }
 
     public String usernameOuSistema() {
-        return atual != null ? atual.getNome() : "SISTEMA";
+        if (atual != null) {
+            return atual.getNome();
+        }
+        return "SISTEMA";
     }
 
     public void exigirPerfil(Perfil... permitidos) {
@@ -35,9 +38,7 @@ public class Sessao {
         }
         boolean autorizado = Arrays.asList(permitidos).contains(atual.getPerfil());
         if (!autorizado) {
-            throw new AcessoNegadoException(
-                    "Perfil " + atual.getPerfil() + " não tem permissão para esta operação."
-            );
+            throw new AcessoNegadoException("Perfil " + atual.getPerfil() + " não tem permissão para esta operação.");
         }
     }
 }

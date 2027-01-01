@@ -5,7 +5,6 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -98,17 +97,9 @@ public class RepositorioCampanhasCsv implements Repositorio<Campanha, String> {
                         continue;
                     }
                     boolean terminada = p.length == 6 && Boolean.parseBoolean(p[5].trim());
-                    Campanha c = Campanha.dePersistencia(
-                            codigo,
-                            TipoCampanha.valueOf(p[1].trim().toUpperCase()),
-                            new BigDecimal(p[2].trim()),
-                            LocalDate.parse(p[3].trim()),
-                            LocalDate.parse(p[4].trim()),
-                            terminada
-                    );
+                    Campanha c = new Campanha(codigo, TipoCampanha.valueOf(p[1].trim().toUpperCase()), new BigDecimal(p[2].trim()), LocalDate.parse(p[3].trim()), LocalDate.parse(p[4].trim()), terminada);
                     campanhas.put(c.getCodigo(), c);
                 } catch (RuntimeException ignored) {
-                    // Ignora linha inválida
                 }
             }
         } catch (IOException e) {
@@ -125,22 +116,9 @@ public class RepositorioCampanhasCsv implements Repositorio<Campanha, String> {
             List<String> linhas = new ArrayList<>();
             linhas.add("codigo;tipo;valor;inicio;fim;terminada");
             for (Campanha c : campanhas.values()) {
-                linhas.add(String.join(";",
-                        c.getCodigo(),
-                        c.getTipo().name(),
-                        c.getValor().toPlainString(),
-                        c.getDataInicio().toString(),
-                        c.getDataFim().toString(),
-                        String.valueOf(c.isTerminada())
-                ));
+                linhas.add(String.join(";", c.getCodigo(), c.getTipo().name(), c.getValor().toString(), c.getDataInicio().toString(), c.getDataFim().toString(), String.valueOf(c.isTerminada())));
             }
-            Files.write(
-                    ficheiroEstado,
-                    linhas,
-                    StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE,
-                    StandardOpenOption.TRUNCATE_EXISTING
-            );
+            Files.write(ficheiroEstado, linhas, StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new OndalisException("Erro ao gravar campanhas em " + ficheiroEstado);
         }
