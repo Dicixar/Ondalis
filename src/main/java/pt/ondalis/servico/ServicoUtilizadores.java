@@ -1,6 +1,7 @@
 package pt.ondalis.servico;
 
 import java.util.List;
+import java.util.Optional;
 
 import pt.ondalis.excecao.AcessoNegadoException;
 import pt.ondalis.excecao.OndalisException;
@@ -49,13 +50,16 @@ public class ServicoUtilizadores {
         if (novoPerfil == null) {
             throw new OndalisException("Perfil obrigatório.");
         }
-        Utilizador utilizador = repositorio.procurarPorId(nomeLimpo)
-                .orElseThrow(() -> new OndalisException("Utilizador não encontrado: " + nomeLimpo));
+        Optional<Utilizador> encontrado = repositorio.procurarPorId(nomeLimpo);
+        if (encontrado.isEmpty()) {
+            throw new OndalisException("Utilizador não encontrado: " + nomeLimpo);
+        }
 
         if (sessao.getAtual().getNome().equals(nomeLimpo) && novoPerfil != Perfil.ADMINISTRADOR) {
             throw new OndalisException("Não pode remover o perfil de administrador da própria conta.");
         }
 
+        Utilizador utilizador = encontrado.get();
         utilizador.alterarPerfil(novoPerfil);
         repositorio.guardar(utilizador);
     }
@@ -78,13 +82,16 @@ public class ServicoUtilizadores {
         if (nome == null || password == null) {
             return false;
         }
-        return repositorio.procurarPorId(nome.trim())
-                .filter(u -> u.verificarPassword(password))
-                .map(u -> {
-                    sessao.autenticar(u);
-                    return true;
-                })
-                .orElse(false);
+        Optional<Utilizador> encontrado = repositorio.procurarPorId(nome.trim());
+        if (encontrado.isEmpty()) {
+            return false;
+        }
+        Utilizador utilizador = encontrado.get();
+        if (!utilizador.verificarPassword(password)) {
+            return false;
+        }
+        sessao.autenticar(utilizador);
+        return true;
     }
 
     public void logout() {

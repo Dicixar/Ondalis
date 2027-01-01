@@ -70,8 +70,10 @@ public class Utilizador {
         if (limpo.contains(";")) {
             throw new OndalisException("O nome de utilizador não pode conter ';'.");
         }
-        if (limpo.matches(".*\\d.*")) {
-            throw new OndalisException("O nome de utilizador não pode conter números.");
+        for (int i = 0; i < limpo.length(); i++) {
+            if (Character.isDigit(limpo.charAt(i))) {
+                throw new OndalisException("O nome de utilizador não pode conter números.");
+            }
         }
         return limpo;
     }

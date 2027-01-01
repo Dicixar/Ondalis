@@ -2,7 +2,9 @@ package pt.ondalis.servico;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import pt.ondalis.dominio.campanha.Campanha;
 import pt.ondalis.dominio.campanha.TipoCampanha;
@@ -21,8 +23,7 @@ public class ServicoCampanha {
         this.sessao = sessao;
     }
 
-    public Campanha criarCampanha(String codigo, TipoCampanha tipo, BigDecimal valor,
-                                  LocalDate dataInicio, LocalDate dataFim) {
+    public Campanha criarCampanha(String codigo, TipoCampanha tipo, BigDecimal valor, LocalDate dataInicio, LocalDate dataFim) {
         sessao.exigirPerfil(Perfil.ADMINISTRADOR);
 
         String codNormalizado = validarCodigo(codigo);
@@ -42,18 +43,25 @@ public class ServicoCampanha {
 
     public List<Campanha> listarEmVigor(LocalDate data) {
         sessao.exigirPerfil(Perfil.ADMINISTRADOR);
-        return repositorio.listarTodos().stream()
-                .filter(c -> c.estaEmVigor(data))
-                .toList();
+        List<Campanha> emVigor = new ArrayList<>();
+        for (Campanha c : repositorio.listarTodos()) {
+            if (c.estaEmVigor(data)) {
+                emVigor.add(c);
+            }
+        }
+        return emVigor;
     }
 
     public void terminarCampanha(String codigo) {
         sessao.exigirPerfil(Perfil.ADMINISTRADOR);
 
         String codNormalizado = validarCodigo(codigo);
-        Campanha campanha = repositorio.procurarPorId(codNormalizado)
-                .orElseThrow(() -> new OndalisException("Campanha não encontrada: " + codNormalizado));
+        Optional<Campanha> encontrada = repositorio.procurarPorId(codNormalizado);
+        if (encontrada.isEmpty()) {
+            throw new OndalisException("Campanha não encontrada: " + codNormalizado);
+        }
 
+        Campanha campanha = encontrada.get();
         campanha.terminar();
         repositorio.guardar(campanha);
     }
